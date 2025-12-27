@@ -1,0 +1,31 @@
+/* ===== THEME VARIATIONS ===== */
+
+/* Night Vision Theme (for Ghost Hunting Mode) */
+.ghost-theme.night-vision {
+    filter: hue-rotate(90deg) contrast(1.2);
+}
+
+.ghost-theme.night-vision .k2-meter,
+.ghost-theme.night-vision .activity-meter,
+.ghost-theme.night-vision .anomaly-log {
+    border-color: rgba(57, 255, 20, 0.5);
+}
+
+.ghost-theme.night-vision .k2-bar.active {
+    background: var(--secondary);
+}
+
+/* Heat Map Theme */
+.heat-theme {
+    --primary: #ff0040;
+    --secondary: #ff8000;
+    --warning: #ffff00;
+}
+
+.heat-theme .info-card,
+.heat-theme .gauge-container {
+    border-color: rgba(255, 0, 64, 0.3);
+}
+
+/* Default theme is already defined in main.css */
+

@@ -1,0 +1,12 @@
+{
+  "name": "EM Field Detector",
+  "short_name": "EM Detector",
+  "description": "Browser-Based Electromagnetic Field Detector",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0e27",
+  "theme_color": "#00d4ff",
+  "orientation": "any",
+  "icons": []
+}
+

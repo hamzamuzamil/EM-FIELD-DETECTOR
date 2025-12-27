@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Browser-Based Electromagnetic Field Detector - Real-time EM field detection using device sensors">
+    <meta name="theme-color" content="#0a0e27">
+    <title>EM Field Detector</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/themes.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loader">
+            <div class="spinner"></div>
+            <p>Initializing Sensors...</p>
+        </div>
+    </div>
+
+    <!-- Tutorial Overlay -->
+    <div id="tutorial-overlay" class="tutorial-overlay hidden">
+        <div class="tutorial-container">
+            <div class="tutorial-slide active" data-slide="0">
+                <h2>Welcome to EM Field Detector</h2>
+                <p>Detect electromagnetic fields using your device's built-in sensors</p>
+            </div>
+            <div class="tutorial-slide" data-slide="1">
+                <h2>How It Works</h2>
+                <p>The app uses your device's magnetometer to detect magnetic fields in microteslas (μT)</p>
+            </div>
+            <div class="tutorial-slide" data-slide="2">
+                <h2>Multiple Modes</h2>
+                <p>Switch between 6 different detection modes for various purposes</p>
+            </div>
+            <div class="tutorial-slide" data-slide="3">
+                <h2>Get Started</h2>
+                <p>Allow sensor permissions when prompted, then calibrate your device</p>
+            </div>
+            <div class="tutorial-nav">
+                <button id="tutorial-prev" class="btn-secondary">Previous</button>
+                <span class="tutorial-dots"></span>
+                <button id="tutorial-next" class="btn-primary">Next</button>
+                <button id="tutorial-skip" class="btn-secondary">Skip</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="app" class="app-container hidden">
+        <!-- Top Navigation Bar -->
+        <header class="top-nav">
+            <div class="nav-left">
+                <h1 class="app-title">EM Field Detector</h1>
+                <span class="status-indicator" id="status-indicator">
+                    <span class="status-dot"></span>
+                    <span id="status-text">Initializing...</span>
+                </span>
+            </div>
+            <div class="nav-right">
+                <button id="settings-btn" class="icon-btn" title="Settings">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M12 1v6m0 6v6m9-9h-6M6 12H1m18.364-6.364l-4.243 4.243M6.879 17.121l-4.243 4.243m14.728 0l-4.243-4.243M6.879 6.879L2.636 2.636"></path>
+                    </svg>
+                </button>
+                <button id="menu-btn" class="icon-btn hamburger" title="Menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Mode Selector -->
+        <nav class="mode-selector">
+            <button class="mode-btn active" data-mode="scanner">
+                <span class="mode-icon">📡</span>
+                <span class="mode-label">Scanner</span>
+            </button>
+            <button class="mode-btn" data-mode="3d">
+                <span class="mode-icon">🌐</span>
+                <span class="mode-label">3D View</span>
+            </button>
+            <button class="mode-btn" data-mode="ghost">
+                <span class="mode-icon">👻</span>
+                <span class="mode-label">Ghost Hunt</span>
+            </button>
+            <button class="mode-btn" data-mode="metal">
+                <span class="mode-icon">🔍</span>
+                <span class="mode-label">Metal</span>
+            </button>
+            <button class="mode-btn" data-mode="wiring">
+                <span class="mode-icon">⚡</span>
+                <span class="mode-label">Wiring</span>
+            </button>
+            <button class="mode-btn" data-mode="device">
+                <span class="mode-icon">📱</span>
+                <span class="mode-label">Devices</span>
+            </button>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Scanner Mode -->
+            <div id="mode-scanner" class="mode-content active">
+                <div class="scanner-layout">
+                    <div class="gauge-container">
+                        <canvas id="gauge-canvas"></canvas>
+                        <div class="gauge-value">
+                            <span id="em-value">0</span>
+                            <span class="unit">μT</span>
+                        </div>
+                        <div class="gauge-label">EM Field Strength</div>
+                    </div>
+                    <div class="scanner-info">
+                        <div class="info-card">
+                            <h3>3-Axis Breakdown</h3>
+                            <div class="axis-values">
+                                <div class="axis-item">
+                                    <span class="axis-label">X:</span>
+                                    <span id="axis-x" class="axis-value">0.00</span>
+                                </div>
+                                <div class="axis-item">
+                                    <span class="axis-label">Y:</span>
+                                    <span id="axis-y" class="axis-value">0.00</span>
+                                </div>
+                                <div class="axis-item">
+                                    <span class="axis-label">Z:</span>
+                                    <span id="axis-z" class="axis-value">0.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="info-card">
+                            <h3>Statistics</h3>
+                            <div class="stats-grid">
+                                <div class="stat-item">
+                                    <span class="stat-label">Min:</span>
+                                    <span id="stat-min" class="stat-value">0.00</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">Max:</span>
+                                    <span id="stat-max" class="stat-value">0.00</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">Avg:</span>
+                                    <span id="stat-avg" class="stat-value">0.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="compass-container">
+                            <canvas id="compass-canvas"></canvas>
+                            <div class="compass-label">Direction Indicator</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="waveform-container">
+                    <canvas id="waveform-canvas"></canvas>
+                </div>
+            </div>
+
+            <!-- 3D Visualization Mode -->
+            <div id="mode-3d" class="mode-content">
+                <div id="threejs-container" class="threejs-container"></div>
+                <div class="controls-3d">
+                    <button id="reset-camera" class="btn-secondary">Reset View</button>
+                    <select id="viz-style" class="select-control">
+                        <option value="particles">Particles</option>
+                        <option value="vectors">Vectors</option>
+                        <option value="heatmap">Heat Map</option>
+                        <option value="wireframe">Wireframe</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Ghost Hunting Mode -->
+            <div id="mode-ghost" class="mode-content ghost-theme">
+                <div class="ghost-layout">
+                    <div class="k2-meter">
+                        <div class="k2-label">EMF LEVEL</div>
+                        <div class="k2-bars">
+                            <div class="k2-bar" data-level="1"></div>
+                            <div class="k2-bar" data-level="2"></div>
+                            <div class="k2-bar" data-level="3"></div>
+                            <div class="k2-bar" data-level="4"></div>
+                            <div class="k2-bar" data-level="5"></div>
+                        </div>
+                    </div>
+                    <div class="activity-meter">
+                        <div class="meter-label">ACTIVITY LEVEL</div>
+                        <div class="meter-bar">
+                            <div id="activity-fill" class="meter-fill"></div>
+                        </div>
+                        <div class="meter-value" id="activity-percent">0%</div>
+                    </div>
+                    <div class="anomaly-log">
+                        <h3>Anomaly Detections</h3>
+                        <div id="anomaly-list" class="anomaly-list"></div>
+                    </div>
+                </div>
+                <div class="ghost-chart">
+                    <canvas id="ghost-chart-canvas"></canvas>
+                </div>
+            </div>
+
+            <!-- Metal Detector Mode -->
+            <div id="mode-metal" class="mode-content">
+                <div class="metal-layout">
+                    <div class="proximity-meter">
+                        <canvas id="proximity-canvas"></canvas>
+                        <div class="proximity-value">
+                            <span id="proximity-text">No Metal Detected</span>
+                        </div>
+                    </div>
+                    <div class="target-indicator">
+                        <div class="target-ring"></div>
+                        <div class="target-center"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Electrical Wiring Mode -->
+            <div id="mode-wiring" class="mode-content">
+                <div class="wiring-layout">
+                    <div class="ac-detector">
+                        <div class="ac-status">
+                            <span id="ac-frequency">0 Hz</span>
+                            <span id="ac-strength">0 μT</span>
+                        </div>
+                        <div class="ac-warning" id="ac-warning"></div>
+                    </div>
+                    <canvas id="wiring-chart-canvas"></canvas>
+                </div>
+            </div>
+
+            <!-- Device Identifier Mode -->
+            <div id="mode-device" class="mode-content">
+                <div class="device-layout">
+                    <div class="device-list" id="device-list">
+                        <div class="empty-state">Scanning for devices...</div>
+                    </div>
+                    <canvas id="device-chart-canvas"></canvas>
+                </div>
+            </div>
+        </main>
+
+        <!-- Side Panel (Settings) -->
+        <aside id="side-panel" class="side-panel">
+            <div class="panel-header">
+                <h2>Settings</h2>
+                <button id="close-panel" class="icon-btn">×</button>
+            </div>
+            <div class="panel-content">
+                <section class="settings-section">
+                    <h3>Calibration</h3>
+                    <button id="calibrate-btn" class="btn-primary">Calibrate Now</button>
+                    <p class="setting-desc">Place device on flat surface away from electronics</p>
+                </section>
+
+                <section class="settings-section">
+                    <h3>Sensitivity</h3>
+                    <input type="range" id="sensitivity-slider" min="0.1" max="2" step="0.1" value="1">
+                    <span class="slider-value" id="sensitivity-value">1.0</span>
+                </section>
+
+                <section class="settings-section">
+                    <h3>Audio</h3>
+                    <label class="switch">
+                        <input type="checkbox" id="audio-toggle" checked>
+                        <span class="slider-toggle"></span>
+                    </label>
+                    <input type="range" id="volume-slider" min="0" max="100" value="50">
+                    <span class="slider-value" id="volume-value">50%</span>
+                </section>
+
+                <section class="settings-section">
+                    <h3>Visualization</h3>
+                    <select id="color-scheme" class="select-control">
+                        <option value="default">Default</option>
+                        <option value="night-vision">Night Vision</option>
+                        <option value="heat">Heat Map</option>
+                    </select>
+                </section>
+
+                <section class="settings-section">
+                    <h3>Units</h3>
+                    <label class="radio-label">
+                        <input type="radio" name="units" value="ut" checked>
+                        <span>Microteslas (μT)</span>
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="units" value="mg">
+                        <span>Milligauss (mG)</span>
+                    </label>
+                </section>
+
+                <section class="settings-section">
+                    <h3>Sample Rate</h3>
+                    <select id="sample-rate" class="select-control">
+                        <option value="30">30 Hz</option>
+                        <option value="60" selected>60 Hz</option>
+                        <option value="120">120 Hz</option>
+                    </select>
+                </section>
+
+                <section class="settings-section">
+                    <h3>Filter Strength</h3>
+                    <input type="range" id="filter-slider" min="0" max="1" step="0.1" value="0.2">
+                    <span class="slider-value" id="filter-value">0.2</span>
+                </section>
+
+                <section class="settings-section">
+                    <h3>Data Recording</h3>
+                    <button id="record-btn" class="btn-secondary">Start Recording</button>
+                    <button id="export-btn" class="btn-secondary">Export Data</button>
+                    <button id="clear-data-btn" class="btn-danger">Clear All Data</button>
+                </section>
+            </div>
+        </aside>
+
+        <!-- Bottom Status Bar -->
+        <footer class="status-bar">
+            <div class="status-item">
+                <span class="status-label">Reading:</span>
+                <span id="status-reading" class="status-value">0.00 μT</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">FPS:</span>
+                <span id="status-fps" class="status-value">60</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Samples:</span>
+                <span id="status-samples" class="status-value">0</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Recording:</span>
+                <span id="status-recording" class="status-value">Off</span>
+            </div>
+            <div class="status-item" id="demo-status-item" style="display: none;">
+                <span class="status-label">Mode:</span>
+                <span class="status-value" style="color: #ffd700;">Demo</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Error Modal -->
+    <div id="error-modal" class="modal hidden">
+        <div class="modal-content">
+            <h2>Sensor Error</h2>
+            <p id="error-message"></p>
+            <button class="btn-primary" onclick="document.getElementById('error-modal').classList.add('hidden')">OK</button>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/utils.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/sensors.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/visualization3d.js"></script>
+    <script src="js/analysis.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
+

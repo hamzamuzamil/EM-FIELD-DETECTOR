@@ -1,0 +1,155 @@
+/* ===== RESPONSIVE DESIGN ===== */
+
+/* Tablet and below */
+@media (max-width: 1024px) {
+    .scanner-layout {
+        grid-template-columns: 1fr;
+    }
+    
+    .side-panel {
+        width: 100%;
+        right: -100%;
+    }
+    
+    .threejs-container {
+        height: 60vh;
+    }
+}
+
+/* Mobile devices */
+@media (max-width: 768px) {
+    .top-nav {
+        padding: var(--spacing-xs) var(--spacing-sm);
+    }
+    
+    .app-title {
+        font-size: 1.2rem;
+    }
+    
+    .mode-selector {
+        padding: var(--spacing-xs);
+    }
+    
+    .mode-btn {
+        min-width: 80px;
+        padding: var(--spacing-xs);
+    }
+    
+    .mode-icon {
+        font-size: 1.2rem;
+    }
+    
+    .mode-label {
+        font-size: 0.75rem;
+    }
+    
+    .main-content {
+        padding: var(--spacing-sm);
+    }
+    
+    #gauge-canvas {
+        width: 250px;
+        height: 250px;
+    }
+    
+    .gauge-value {
+        font-size: 2rem;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .ghost-layout {
+        grid-template-columns: 1fr;
+    }
+    
+    #proximity-canvas {
+        width: 300px;
+        height: 300px;
+    }
+    
+    .target-indicator {
+        width: 200px;
+        height: 200px;
+    }
+    
+    .status-bar {
+        font-size: 0.85rem;
+    }
+    
+    .panel-header h2 {
+        font-size: 1.2rem;
+    }
+    
+    .settings-section h3 {
+        font-size: 1rem;
+    }
+}
+
+/* Small mobile devices */
+@media (max-width: 480px) {
+    .app-title {
+        font-size: 1rem;
+    }
+    
+    .status-indicator {
+        font-size: 0.8rem;
+    }
+    
+    #gauge-canvas {
+        width: 200px;
+        height: 200px;
+    }
+    
+    .gauge-value {
+        font-size: 1.5rem;
+    }
+    
+    .gauge-value .unit {
+        font-size: 1.2rem;
+    }
+    
+    #compass-canvas {
+        width: 150px;
+        height: 150px;
+    }
+    
+    .mode-btn {
+        min-width: 60px;
+    }
+    
+    .mode-label {
+        display: none;
+    }
+}
+
+/* Landscape orientation on mobile */
+@media (max-height: 500px) and (orientation: landscape) {
+    .top-nav {
+        padding: var(--spacing-xs);
+    }
+    
+    .main-content {
+        padding: var(--spacing-xs);
+    }
+    
+    .threejs-container {
+        height: 50vh;
+    }
+    
+    #gauge-canvas {
+        width: 200px;
+        height: 200px;
+    }
+}
+
+/* High DPI displays */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    /* Ensure crisp rendering on retina displays */
+    canvas {
+        image-rendering: -webkit-optimize-contrast;
+        image-rendering: crisp-edges;
+    }
+}
+
